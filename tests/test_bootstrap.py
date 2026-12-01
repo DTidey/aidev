@@ -1,5 +1,6 @@
 """Tests for the spec-first-repo bootstrap directory completeness and content."""
 
+import re
 from pathlib import Path
 
 BOOTSTRAP = Path(".ai/bootstrap/spec-first-repo")
@@ -111,7 +112,16 @@ _PLACEHOLDER_RULES = (
     "CodeQL / analyze",
     "Require these exact status checks",
     "Keep Dependabot enabled for `pip`",
+    "PR Title Check",
 )
+# Root-only sections: this repository's own conventions, not part of the bootstrap template.
+_ROOT_ONLY_SECTIONS = ("## Commit and PR Title Convention",)
+
+
+def _without_root_only_sections(text: str) -> str:
+    for heading in _ROOT_ONLY_SECTIONS:
+        text = re.sub(rf"^{re.escape(heading)}\n.*?(?=^## )", "", text, flags=re.M | re.S)
+    return text
 
 
 def _rule_bullets(text: str) -> list[str]:
@@ -139,7 +149,7 @@ def test_agents_contains_merged_10rules_principles() -> None:
 
 
 def test_root_and_bootstrap_agents_rules_in_sync() -> None:
-    root = _rule_bullets(ROOT_AGENTS.read_text(encoding="utf-8"))
+    root = _rule_bullets(_without_root_only_sections(ROOT_AGENTS.read_text(encoding="utf-8")))
     boot = set(_rule_bullets((BOOTSTRAP / "AGENTS.md").read_text(encoding="utf-8")))
     shared = [r for r in root if not any(p in r for p in _PLACEHOLDER_RULES)]
     missing = [r for r in shared if r not in boot]

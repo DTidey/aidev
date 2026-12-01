@@ -56,7 +56,17 @@ This repository uses a spec-first, multi-agent workflow. The spec in `docs/specs
 - `make test`
 - `make security`
 
+## Commit and PR Title Convention
+- Every commit message and every PR title follows Conventional Commits 1.0.0 (https://www.conventionalcommits.org/en/v1.0.0/): `<type>(<optional scope>): <subject>`.
+- Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- Subject: imperative mood, starts with a lowercase letter, no trailing period. The whole header is 72 characters or fewer.
+- Breaking changes: add `!` after the type or scope, and add a `BREAKING CHANGE:` footer.
+- Optional body: after one blank line, explain what changed and why.
+- Squash merges use the PR title as the commit subject on `main`, so the PR title must follow the same format.
+- Dependabot PRs are exempt from the title check. Their titles start with "Bump" (upper case).
+
 ## PR Requirements
+- PR title follows the Commit and PR Title Convention (checked by `PR Title Check`).
 - If code changes are present, include/update a spec in `docs/specs/*.md`.
 - PR body must link the spec path (`docs/specs/<nn>-<slug>.md`).
 - The linked spec must be the spec updated in the PR.

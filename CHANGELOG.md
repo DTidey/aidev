@@ -20,5 +20,6 @@ Release policy:
 - `10Rules.md` merged into `AGENTS.md` (root and bootstrap) and deleted; `AGENTS.md` is now the single source of agent rules, and the root and bootstrap `CLAUDE.md` import it (packet `09-merge-10rules-into-agents`).
 
 ### Added
+- Conventional Commits 1.0.0 for commit messages and PR titles: a new `AGENTS.md` section and a `PR Title Check` workflow that validates PR titles (packet `14-conventional-commits`).
 - `CLAUDE.md`: repository-root guidance file auto-loaded by Claude Code, documenting commands, numbered packet system, five-role workflow, and CI enforcement rules (packet `07-add-claude-documentation`).
 
