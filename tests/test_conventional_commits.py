@@ -55,8 +55,8 @@ def test_workflow_name_and_trigger() -> None:
     workflow = _workflow()
     assert workflow["name"] == "PR Title Check"
     trigger = _trigger(workflow)
-    assert list(trigger) == ["pull_request_target"]
-    types = trigger["pull_request_target"]["types"]
+    assert list(trigger) == ["pull_request"], "pull_request_target is blocked by default"
+    types = trigger["pull_request"]["types"]
     assert sorted(types) == sorted(["opened", "edited", "synchronize", "reopened"])
 
 
@@ -74,14 +74,12 @@ def test_workflow_job_skips_dependabot() -> None:
     assert job["if"] == "github.event.pull_request.user.login != 'dependabot[bot]'"
 
 
-# AC2/AC3: never check out or run PR code under pull_request_target
+# AC2/AC3: the job only reads the PR title, so it never checks out or runs code
 def test_workflow_has_no_checkout_or_run_step() -> None:
     for step in _job()["steps"]:
         assert "checkout" not in str(step.get("uses", "")), "checkout is forbidden here"
-        assert "run" not in step, "run steps are forbidden under pull_request_target"
-    assert "checkout" not in WORKFLOW.read_text(encoding="utf-8").replace("never check out", ""), (
-        "no checkout reference may appear outside the warning comment"
-    )
+        assert "run" not in step, "run steps are forbidden here"
+    assert "checkout" not in WORKFLOW.read_text(encoding="utf-8"), "no checkout reference allowed"
 
 
 # AC2/AC3: action, token, types, scope and subject rule

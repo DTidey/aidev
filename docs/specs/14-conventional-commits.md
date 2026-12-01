@@ -48,7 +48,7 @@ Out of scope / non-goals:
 - CLI entry points: none.
 
 ### Inputs / outputs
-- Inputs: the PR title from the `pull_request_target` event payload.
+- Inputs: the PR title from the `pull_request` event payload.
 - Outputs: a pass or fail status for `PR Title Check / Validate PR title`.
 - Error handling: on a bad title the action fails the job. The message names the problem, for
   example an unknown type or a subject that starts with an uppercase letter.
@@ -82,7 +82,7 @@ feat:add x                     -> fail (no space after the colon)
   (checked by `PR Title Check`)."
 - AC2: `.github/workflows/pr-title-check.yml` exists with these properties:
   - `name: "PR Title Check"`.
-  - Trigger `pull_request_target` with types opened, edited, synchronize, reopened.
+  - Trigger `pull_request` with types opened, edited, synchronize, reopened.
   - Top-level `permissions` is exactly `pull-requests: read`.
   - No step checks out or runs PR code.
   - One job `main`, named `Validate PR title`, `runs-on: ubuntu-latest`, with
@@ -92,8 +92,9 @@ feat:add x                     -> fail (no space after the colon)
   - Inputs: `types` lists the 11 types from AC1, `requireScope: false`,
     `subjectPattern: ^(?![A-Z]).+$`, and a `subjectPatternError` that says the subject must not
     start with an uppercase letter.
-- AC3: Pytest tests load the workflow YAML and assert the trigger types, the permissions, the
-  Dependabot `if`, no checkout step, the action, the 11 types and `requireScope: false`.
+- AC3: Pytest tests load the workflow YAML. They assert the trigger types, the permissions and
+  the Dependabot `if`. They also assert no checkout step, the action, the 11 types and
+  `requireScope: false`.
 - AC4: Pytest tests check the title rule with Python `re`. The rule is the header format
   `^(\w*)(?:\((.*)\))?!?: (.*)$`, plus the `subjectPattern` on the subject, plus the type list.
   The tests cover at minimum the eight examples in "Examples" with the stated results.
@@ -110,9 +111,10 @@ feat:add x                     -> fail (no space after the colon)
 - File system access impact: None. The job does not check out the repository.
 - Network or external service impact: The job calls the GitHub API with the read-only token.
 - Dependency or supply-chain impact: New third-party action `amannn/action-semantic-pull-request`
-  on the mutable major tag `v6`. `pull_request_target` runs in the context of the base branch
-  with access to secrets. The workflow therefore never checks out or runs PR code, and the token
-  is read-only. Dependabot (`github-actions` ecosystem) proposes updates to the tag.
+  on the mutable major tag `v6`. Dependabot (`github-actions` ecosystem) proposes updates to the
+  tag. The `pull_request` trigger gives PRs from forks a read-only token and no secrets. The
+  workflow file runs from the PR head, so a PR can change its own check. Reviewers must check
+  changes to `.github/workflows/pr-title-check.yml`.
 - Security notes for reviewers/testers: Confirm that the workflow has no `actions/checkout` step
   and no `run:` step. Confirm the top-level permissions.
 
@@ -135,7 +137,8 @@ feat:add x                     -> fail (no space after the colon)
 
 ## Decision log
 - 2026-12-01: Used `amannn/action-semantic-pull-request@v6` (latest major, v6.1.4), not `v5`.
-- 2026-12-01: Kept `pull_request_target` as requested. See `log/changelog-2026-12-01.md` for the
-  open risk on the GitHub default policy for `pull_request_target`.
+- 2026-12-01: Changed the trigger from `pull_request_target` to `pull_request`. GitHub blocks
+  `pull_request_target` by default in public repositories from 2026-12-02. The check only reads
+  the PR title, so `pull_request` is sufficient and safer. It also runs on this PR.
 - 2026-12-01: Excluded the new section from the root and bootstrap `AGENTS.md` sync test,
   because the rule is specific to this repository.
