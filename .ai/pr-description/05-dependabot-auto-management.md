@@ -9,7 +9,7 @@
 - PR draft path: `.ai/pr-description/05-dependabot-auto-management.md`
 
 ## Acceptance Criteria
-- [x] AC1: `aidev` includes a workflow that runs on `pull_request_target` for `main` and only considers PRs authored by `dependabot[bot]` from `dependabot/` branches.
+- [x] AC1: `aidev` includes a workflow that runs on `pull_request` for `main` and only considers PRs authored by `dependabot[bot]` from `dependabot/` branches.
 - [x] AC2: The workflow only auto-manages PRs whose changed files are limited to root dependency manifests or `.github/workflows/*.yml` and `.yaml` files.
 - [x] AC3: Eligible Dependabot PRs are auto-approved and set to auto-merge using squash merging.
 - [x] AC4: Tests verify the workflow exists and pins the author, branch, permission, file-filter, approval, and auto-merge safeguards.

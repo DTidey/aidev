@@ -7,7 +7,7 @@ Path: `docs/test-plans/05-dependabot-auto-management.md`
 - Added content tests to pin the workflow’s scope and safety guards.
 
 ## Acceptance criteria coverage
-- AC1: Verify the workflow runs on `pull_request_target` for `main` and targets `dependabot[bot]` PRs from `dependabot/` branches.
+- AC1: Verify the workflow runs on `pull_request` for `main` and targets `dependabot[bot]` PRs from `dependabot/` branches.
 - AC2: Verify the workflow includes the dependency-manifest allowlist and `.github/workflows/` file filter.
 - AC3: Verify the workflow runs approval and `--auto --squash` merge commands.
 - AC4: Run `make lint`, `make test`, and `make security`.

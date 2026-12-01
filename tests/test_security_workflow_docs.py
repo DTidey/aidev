@@ -112,14 +112,14 @@ def test_github_guardrails_files_exist_and_match_documented_checks() -> None:
     assert "github/codeql-action/init@v4" in codeql
     assert "github/codeql-action/autobuild@v4" in codeql
     assert "github/codeql-action/analyze@v4" in codeql
-    assert "pull_request_target:" in auto_approve
+    assert "\n  pull_request:\n" in auto_approve
     assert "branches: [main]" in auto_approve
     assert "pull-requests: write" in auto_approve
     assert "github.event.pull_request.user.login == github.repository_owner" in auto_approve
     assert "startsWith(github.event.pull_request.head.ref, 'codex/')" in auto_approve
     assert 'gh pr review "${{ github.event.pull_request.html_url }}" --approve' in auto_approve
     assert "name: Auto-manage Dependabot PRs" in auto_dependabot
-    assert "pull_request_target:" in auto_dependabot
+    assert "\n  pull_request:\n" in auto_dependabot
     assert "types: [opened, reopened, synchronize, ready_for_review]" in auto_dependabot
     assert "branches: [main]" in auto_dependabot
     assert "contents: write" in auto_dependabot
