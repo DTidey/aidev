@@ -57,7 +57,7 @@ Dependabot PR not eligible for auto-management.
 ```
 
 ## Acceptance criteria
-- AC1: `aidev` includes a workflow that runs on `pull_request_target` for `main` and only considers PRs authored by `dependabot[bot]` from `dependabot/` branches.
+- AC1: `aidev` includes a workflow that runs on `pull_request` for `main` and only considers PRs authored by `dependabot[bot]` from `dependabot/` branches.
 - AC2: The workflow only auto-manages PRs whose changed files are limited to root dependency manifests or `.github/workflows/*.yml` and `.yaml` files.
 - AC3: Eligible Dependabot PRs are auto-approved and set to auto-merge using squash merging.
 - AC4: Tests verify the workflow exists and pins the author, branch, permission, file-filter, approval, and auto-merge safeguards.
@@ -78,10 +78,11 @@ Dependabot PR not eligible for auto-management.
 - The workflow should not treat an empty file list as safe.
 
 ## Test guidance
-- AC1 -> Content tests verify `pull_request_target`, `dependabot[bot]`, `dependabot/`, and `main` targeting
+- AC1 -> Content tests verify `pull_request`, `dependabot[bot]`, `dependabot/`, and `main` targeting
 - AC2 -> Content tests verify the workflow enumerates the dependency allowlist and `.github/workflows/` file pattern
 - AC3 -> Content tests verify `gh pr review --approve` and `gh pr merge --auto --squash`
 - AC4 -> Run `make lint`, `make test`, and `make security`
 
 ## Decision log
 - 2026-04-01: Kept Dependabot automation separate from owner-maintenance automation so each path can stay narrowly scoped and easier to review.
+- 2026-12-01: Packet 15 (`docs/specs/15-pull-request-trigger-workflows.md`) moved the trigger from `pull_request_target` to `pull_request`.

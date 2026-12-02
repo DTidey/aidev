@@ -1,7 +1,9 @@
 name: Auto-manage Dependabot PRs
 
+# pull_request, not pull_request_target (blocked by default in public repos from 2026-12-02).
+# Dependabot runs start read-only; the permissions key below raises the token. Never check out PR code.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
     branches: [main]
 

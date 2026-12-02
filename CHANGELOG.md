@@ -17,6 +17,7 @@ Release policy:
 - Raised msgpack, pygments, urllib3 and virtualenv to fixed versions and removed the temporary `CVE-2026-4539` pip-audit ignore; `make sync` now upgrades pip-tools alongside pip (packet `10-dependency-security-bumps`).
 
 ### Changed
+- The auto-approve and Dependabot auto-management workflows now run on `pull_request`, because GitHub blocks `pull_request_target` by default in public repositories from 2026-12-02 (packet `15-pull-request-trigger-workflows`).
 - `10Rules.md` merged into `AGENTS.md` (root and bootstrap) and deleted; `AGENTS.md` is now the single source of agent rules, and the root and bootstrap `CLAUDE.md` import it (packet `09-merge-10rules-into-agents`).
 
 ### Added

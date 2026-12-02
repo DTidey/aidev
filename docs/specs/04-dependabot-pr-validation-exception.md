@@ -90,7 +90,8 @@ Dependabot dependency-only PR detected; skipping spec validation.
 - AC2 -> Unit tests verify disallowed source paths fail the Dependabot-only filter
 - AC3 -> Unit tests verify the Dependabot bypass remains narrow
 - AC4 -> Content tests verify the CI workflow creates `.venv` and runs the Makefile targets, then run `make lint`, `make test`, and `make security`
-- AC5 -> Content tests verify the auto-approval workflow uses `pull_request_target`, requires `pull-requests: write`, checks for owner-authored `codex/` branches, and runs `gh pr review --approve`
+- AC5 -> Content tests verify the auto-approval workflow uses `pull_request`, requires `pull-requests: write`, checks for owner-authored `codex/` branches, and runs `gh pr review --approve`
 
 ## Decision log
 - 2026-04-01: Kept the exemption scoped to Dependabot plus dependency/workflow-only changes so human PRs and source edits still follow the full spec-first process.
+- 2026-12-01: Packet 15 (`docs/specs/15-pull-request-trigger-workflows.md`) moved the trigger from `pull_request_target` to `pull_request`.
