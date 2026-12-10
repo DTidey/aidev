@@ -28,7 +28,7 @@ defusedxml==0.7.1
     # via py-serializable
 distlib==0.4.4
     # via virtualenv
-filelock==4.2.1
+filelock==4.3.0
     # via
     #   cachecontrol
     #   python-discovery
