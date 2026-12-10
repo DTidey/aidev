@@ -2,9 +2,9 @@
 - Describe the behavior change in 2-4 bullets.
 
 ## Spec
-- Spec: `docs/specs/<nn>-<slug>.md`
-- Test plan: `docs/test-plans/<nn>-<slug>.md`
-- PR draft path: `.ai/pr-description/<nn>-<slug>.md`
+- Spec: `docs/specs/<nnnn>-<slug>.md`
+- Test plan: `docs/test-plans/<nnnn>-<slug>.md`
+- PR draft path: `.ai/pr-description/<nnnn>-<slug>.md`
 
 ## Acceptance Criteria
 - [ ] AC1: ...

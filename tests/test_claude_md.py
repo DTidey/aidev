@@ -41,7 +41,56 @@ def test_claude_md_describes_packet_system() -> None:
     assert "docs/specs/" in content, "CLAUDE.md must reference the specs artifact path"
     assert "docs/test-plans/" in content, "CLAUDE.md must reference the test-plans artifact path"
     assert ".ai/pr-description/" in content, "CLAUDE.md must reference the pr-description path"
-    assert re.search(r"\d{2}-my-change", content), "CLAUDE.md must show a two-digit prefix example"
+    assert re.search(r"/\d{4}-my-change", content), (
+        "CLAUDE.md must show a four-digit prefix example"
+    )
+    assert "Packets 00 to 16 keep their two-digit names." in content
+
+
+ROOT_PACKET_DOCS = (
+    "AGENTS.md",
+    "CLAUDE.md",
+    "README.md",
+    "docs/specs/README.md",
+    "docs/test-plans/README.md",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".ai/roles/00_spec_writer.md",
+    ".ai/roles/01_orchestrator.md",
+    ".ai/roles/02_implementer.md",
+    ".ai/roles/03_tester.md",
+    ".ai/roles/04_reviewer.md",
+    ".ai/templates/spec_template.md",
+    ".ai/templates/test_plan_template.md",
+    ".ai/templates/pr_draft_template.md",
+    ".ai/templates/pr_description_template.md",
+    ".ai/templates/adoption_agents_template.md",
+    ".ai/templates/adoption_specs_readme_template.md",
+    ".ai/templates/adoption_validator_expectations.md",
+)
+LEGACY_NOTE_DOCS = (
+    "AGENTS.md",
+    "CLAUDE.md",
+    "README.md",
+    "docs/specs/README.md",
+    "docs/test-plans/README.md",
+    ".ai/roles/00_spec_writer.md",
+)
+
+
+# Packet 0017 AC7: docs describe four-digit prefixes; root docs keep a legacy note
+def test_docs_use_four_digit_placeholder() -> None:
+    for rel in ROOT_PACKET_DOCS:
+        text = Path(rel).read_text(encoding="utf-8")
+        assert "<nn>" not in text, f"{rel} still uses the <nn> placeholder"
+        assert not re.search(r"(?<![0-9])[0-9]{2}-my-change", text), (
+            f"{rel} still uses a two-digit example"
+        )
+        for line in text.splitlines():
+            if "two-digit" in line:
+                assert "Packets 00 to 16" in line or "legacy" in line, f"{rel}: {line}"
+    for rel in LEGACY_NOTE_DOCS:
+        text = Path(rel).read_text(encoding="utf-8")
+        assert "Packets 00 to 16 keep their two-digit names." in text, rel
 
 
 # AC4: all five role names are mentioned

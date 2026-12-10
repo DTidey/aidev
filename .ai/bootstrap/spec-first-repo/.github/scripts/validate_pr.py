@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import locale
 import os
 import re
 import subprocess  # nosec B404
@@ -29,21 +30,84 @@ DEPENDABOT_ALLOWED_ROOT_FILES = {
     "go.mod",
     "go.sum",
 }
-SPEC_LINK_PATTERN = re.compile(r"docs/specs/\d{2}-[a-z0-9][a-z0-9-]*\.md", flags=re.IGNORECASE)
+# The link must start and end at a delimiter, so `docs/specs/0001-x.md.bak` is not a link to
+# `docs/specs/0001-x.md`. Sentence punctuation counts as an end only before whitespace or the end.
+# No IGNORECASE: the path grammar is lowercase ASCII, and IGNORECASE lets [a-z] match lookalikes
+# such as the Kelvin sign. \w in the start boundary stays Unicode-aware.
+SPEC_LINK_PATTERN = re.compile(
+    r"(?<![\w.-])docs/specs/[0-9]{4}-[a-z0-9][a-z0-9-]*\.md"
+    r"(?=[\s)\]>#?\"'`]|[.,;:!](?:\s|\Z)|\Z)"
+)
 CHECKED_AC_PATTERN = re.compile(r"^- \[[xX]\]\s+(AC\d+)\b", flags=re.MULTILINE)
 SPEC_AC_PATTERN = re.compile(r"^\s*-\s*(AC\d+):", flags=re.MULTILINE)
-NUMBERED_PACKET_PATTERN = re.compile(r"^\d{2}-[a-z0-9][a-z0-9-]*\.md$", flags=re.IGNORECASE)
+# Packet names follow the exact lowercase grammar; Markdown files are found case-insensitively.
+# \Z, not $: `$` also matches before a trailing newline in the file name.
+# [0-9], not \d: in str patterns \d also matches non-ASCII decimal digits.
+NUMBERED_PACKET_PATTERN = re.compile(r"\A[0-9]{4}-[a-z0-9][a-z0-9-]*\.md\Z")
+PACKET_DIRS = ("docs/specs/", "docs/test-plans/", ".ai/pr-description/")
 
 
-def run(cmd: list[str]) -> str:
-    return subprocess.check_output(cmd, text=True).strip()  # nosec B603
+def run(cmd: list[str]) -> bytes:
+    # Bytes, not text: text mode rewrites \r and fails on file names that are not UTF-8.
+    return subprocess.check_output(cmd)  # nosec B603
+
+
+def display_path(path: str) -> str:
+    """A path for diagnostics: printable paths verbatim, others as an escaped literal."""
+    return path if path.isprintable() else repr(path)
+
+
+def diff_entries(base: str, head: str) -> list[tuple[str, str]]:
+    """(status, path) pairs; -z keeps paths unquoted, --no-renames splits a rename into D and A."""
+    out = run(["git", "diff", "--name-status", "-z", "--no-renames", f"{base}...{head}"])
+    fields = out.split(b"\0")
+    return [
+        (fields[i][:1].decode("ascii"), os.fsdecode(fields[i + 1]))
+        for i in range(0, len(fields) - 1, 2)
+        if fields[i]
+    ]
+
+
+class GitTextDecodeError(Exception):
+    """git text output that cannot be decoded, for example with core.quotePath=false."""
+
+    def __init__(self, raw: bytes, error: UnicodeDecodeError) -> None:
+        context = raw[max(error.start - 40, 0) : error.end + 40]
+        # bytes repr escapes every non-ASCII and control byte, so the message is safe to print.
+        super().__init__(f"cannot decode git output as {error.encoding}: {context!r}")
+
+
+def decode_git_text(raw: bytes) -> str:
+    """Decode as `text=True` did (locale encoding, strict), but raise a clean error, not a crash."""
+    try:
+        return raw.decode(locale.getpreferredencoding(False))
+    except UnicodeDecodeError as exc:
+        raise GitTextDecodeError(raw, exc) from exc
+
+
+def run_text(cmd: list[str]) -> str:
+    # The original text call: git quotes unusual paths here (core.quotePath), as before 0017.
+    return decode_git_text(subprocess.check_output(cmd))  # nosec B603
+
+
+def parse_name_only(text: str) -> list[str]:
+    """One path per line, exactly as git wrote it: split on newline only, no strip."""
+    return [line for line in text.split("\n") if line]
 
 
 def changed_files(base: str, head: str) -> list[str]:
-    out = run(["git", "diff", "--name-only", f"{base}...{head}"])
-    if not out:
-        return []
-    return [line.strip() for line in out.splitlines() if line.strip()]
+    """The original changed-path list: `git diff --name-only` with git's quoting.
+
+    Dependabot eligibility and docs-only detection use it, as before packet 0017. A detected
+    rename lists only its new path. Raises GitTextDecodeError if the text cannot be decoded.
+    The packet rules and the update checks use the exact paths from `diff_entries` instead.
+    """
+    return parse_name_only(run_text(["git", "diff", "--name-only", f"{base}...{head}"]))
+
+
+def updated_paths(entries: list[tuple[str, str]]) -> set[str]:
+    """Exact paths that the PR adds or changes (not deletions), from the byte-safe list."""
+    return {path for status, path in entries if status != "D"}
 
 
 def is_non_code_path(path: str) -> bool:
@@ -121,8 +185,27 @@ def changed_specs(files: list[str]) -> set[str]:
     }
 
 
+def packet_relative_path(path: str) -> str:
+    """The path below its packet directory. Packet files are direct children, so it has no `/`."""
+    for directory in PACKET_DIRS:
+        if path.startswith(directory):
+            return path[len(directory) :]
+    return path
+
+
+def changed_packet_files(files: list[str]) -> set[str]:
+    # Only README.md directly in a packet directory is exempt; nested Markdown must match too.
+    return {
+        path
+        for path in files
+        if path.startswith(PACKET_DIRS)
+        and path.lower().endswith(".md")
+        and packet_relative_path(path) != "README.md"
+    }
+
+
 def has_numbered_packet_name(path: str) -> bool:
-    return bool(NUMBERED_PACKET_PATTERN.match(Path(path).name))
+    return bool(NUMBERED_PACKET_PATTERN.match(packet_relative_path(path)))
 
 
 def test_plan_path_for_spec(spec_path: str) -> str:
@@ -160,33 +243,56 @@ def main() -> int:
     head_sha = pull_request["head"]["sha"]
     user = pull_request.get("user") or {}
 
-    files = changed_files(base_sha, head_sha)
-    if user.get("login") == "dependabot[bot]" and is_dependabot_dependency_only(files):
+    # An undecodable list fails closed: no Dependabot skip, no docs-only exemption.
+    files: list[str] | None
+    decode_error: GitTextDecodeError | None = None
+    try:
+        files = changed_files(base_sha, head_sha)
+    except GitTextDecodeError as exc:
+        files, decode_error = None, exc
+    if (
+        files is not None
+        and user.get("login") == "dependabot[bot]"
+        and is_dependabot_dependency_only(files)
+    ):
         print("Dependabot dependency-only PR detected; skipping spec validation.")
         return 0
 
-    require_spec = not is_docs_only(files)
-    touched_specs = changed_specs(files)
+    # Packet rules and update checks use the byte-safe, status-aware list with exact paths.
+    entries = diff_entries(base_sha, head_sha)
+    # Deleted paths are not new names, so the naming rule checks only paths in the PR head.
+    updated = updated_paths(entries)
+    present = sorted(updated)
+
+    require_spec = files is None or not is_docs_only(files)
+    touched_specs = changed_specs(present)
 
     errors: list[str] = []
+    if decode_error is not None:
+        errors.append(
+            "The changed-path list is unreadable, so the Dependabot skip and docs-only "
+            f"detection are off for this PR ({display_path(str(decode_error))})."
+        )
     if not body.strip():
         errors.append("PR body is empty. Fill in the PR template.")
     if require_spec and not touched_specs:
         errors.append("Code changes detected without a spec update/addition under docs/specs/*.md.")
-    invalid_spec_paths = sorted(
-        path for path in touched_specs if not has_numbered_packet_name(path)
+    invalid_packet_paths = sorted(
+        path for path in changed_packet_files(present) if not has_numbered_packet_name(path)
     )
-    if invalid_spec_paths:
+    if invalid_packet_paths:
         errors.append(
-            "Spec files must use a two-digit prefix like docs/specs/03-my-change.md: "
-            + ", ".join(invalid_spec_paths)
+            "Packet files must use a four-digit prefix like docs/specs/0003-my-change.md: "
+            + ", ".join(display_path(path) for path in invalid_packet_paths)
         )
     if require_spec and not has_spec_link(body):
-        errors.append("PR body must include a spec link like docs/specs/03-my-change.md.")
+        errors.append("PR body must include a spec link like docs/specs/0003-my-change.md.")
     if require_spec and has_spec_link(body):
         linked_spec = extract_spec_link(body)
         if linked_spec is None:
-            errors.append("PR body must include a valid spec link like docs/specs/03-my-change.md.")
+            errors.append(
+                "PR body must include a valid spec link like docs/specs/0003-my-change.md."
+            )
             linked_spec = ""
         if not Path(linked_spec).is_file():
             errors.append(f"Linked spec file not found: {linked_spec}")
@@ -216,11 +322,11 @@ def main() -> int:
                 errors.append(f"Expected test plan file not found: {test_plan_path}")
             elif not has_numbered_packet_name(test_plan_path):
                 errors.append(
-                    "Matching test plans must use a two-digit prefix like "
-                    "docs/test-plans/03-my-change.md: "
+                    "Matching test plans must use a four-digit prefix like "
+                    "docs/test-plans/0003-my-change.md: "
                     f"{test_plan_path}"
                 )
-            elif test_plan_path not in files:
+            elif test_plan_path not in updated:
                 errors.append(
                     "Code-changing PRs must add or update the matching test plan file: "
                     f"{test_plan_path}"
@@ -230,12 +336,12 @@ def main() -> int:
                 errors.append(f"Expected PR draft file not found: {pr_draft_path}")
             elif not has_numbered_packet_name(pr_draft_path):
                 errors.append(
-                    "Matching PR drafts must use a two-digit prefix like "
-                    ".ai/pr-description/03-my-change.md: "
+                    "Matching PR drafts must use a four-digit prefix like "
+                    ".ai/pr-description/0003-my-change.md: "
                     f"{pr_draft_path}"
                 )
             else:
-                if pr_draft_path not in files:
+                if pr_draft_path not in updated:
                     errors.append(
                         "Code-changing PRs must add or update the matching PR draft file: "
                         f"{pr_draft_path}"

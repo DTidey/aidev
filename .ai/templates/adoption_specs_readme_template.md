@@ -3,9 +3,9 @@
 Each feature or behavior change should have a spec in this folder.
 
 Convention:
-- Spec: `docs/specs/<nn>-<slug>.md`
-- Test plan: `docs/test-plans/<nn>-<slug>.md`
-- PR draft: `.ai/pr-description/<nn>-<slug>.md`
+- Spec: `docs/specs/<nnnn>-<slug>.md`
+- Test plan: `docs/test-plans/<nnnn>-<slug>.md`
+- PR draft: `.ai/pr-description/<nnnn>-<slug>.md`
 
 Every spec should include:
 - Problem statement
@@ -25,4 +25,4 @@ Workflow:
 Authoring notes:
 - Keep acceptance criteria concrete and testable.
 - If a change affects behavior not covered by the spec, update the spec first.
-- Use the next available two-digit packet prefix for new work.
+- Use the next available four-digit packet prefix for new work.

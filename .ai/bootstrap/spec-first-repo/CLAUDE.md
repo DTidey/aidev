@@ -36,29 +36,29 @@ purpose is to [describe your project here].
 
 ### Numbered packet system
 
-Every change is tracked as a numbered "packet" with a shared two-digit prefix, e.g. `03`:
+Every change is tracked as a numbered "packet" with a shared four-digit prefix, for example `0003`:
 
 | Artifact | Path |
 |---|---|
-| Spec | `docs/specs/03-my-change.md` |
-| Test plan | `docs/test-plans/03-my-change.md` |
-| PR draft | `.ai/pr-description/03-my-change.md` |
+| Spec | `docs/specs/0003-my-change.md` |
+| Test plan | `docs/test-plans/0003-my-change.md` |
+| PR draft | `.ai/pr-description/0003-my-change.md` |
 
 The prefix is assigned sequentially and never renumbered. All three artifacts for a packet must
-share the exact `<nn>-<slug>` filename stem. Use the next available prefix (check existing files
+share the exact `<nnnn>-<slug>` filename stem. Use the next available prefix (check existing files
 in `docs/specs/` to find the current highest).
 
 ### Five-role workflow
 
 Roles are defined in `.ai/roles/` and must be executed in order:
 
-1. **Spec Writer** (`00_spec_writer.md`) — writes `docs/specs/<nn>-<slug>.md` from
+1. **Spec Writer** (`00_spec_writer.md`) — writes `docs/specs/<nnnn>-<slug>.md` from
    `.ai/templates/spec_template.md`. No implementation code.
 2. **Orchestrator** (`01_orchestrator.md`) — breaks the spec into a task checklist and commit
    plan. Approves merge only when CI is green and spec matches shipped behavior.
 3. **Implementer** (`02_implementer.md`) — writes minimal code strictly against acceptance
    criteria. Stops and reports `Blocked on:` if the spec is ambiguous.
-4. **Tester** (`03_tester.md`) — writes `docs/test-plans/<nn>-<slug>.md` and tests mapped to
+4. **Tester** (`03_tester.md`) — writes `docs/test-plans/<nnnn>-<slug>.md` and tests mapped to
    ACs; adds at least 3 adversarial cases beyond the spec edge cases.
 5. **Reviewer** (`04_reviewer.md`) — categorises findings as Blockers / Important / Suggestions;
    blockers must cite `File: <path:line>`, `AC: <id>`, and a one-sentence reason.
@@ -73,7 +73,12 @@ Roles are defined in `.ai/roles/` and must be executed in order:
 ### CI enforcement
 
 `.github/scripts/validate_pr.py` runs on every PR and enforces:
-- PR body is non-empty and links a spec file matching `docs/specs/\d{2}-[a-z0-9][a-z0-9-]*.md`.
+- PR body is non-empty and links a spec file matching `docs/specs/[0-9]{4}-[a-z0-9][a-z0-9-]*.md`.
+- Every Markdown file that the PR adds or changes in `docs/specs/`, `docs/test-plans/` or
+  `.ai/pr-description/` must be a direct child. Its name has a four-digit prefix and a lowercase
+  slug.
+  - Only a `README.md` directly inside a packet directory is exempt. A nested `README.md` fails.
+  - Deleted files skip the naming check.
 - The linked spec was actually modified in the PR (for code-changing PRs).
 - Every AC in the linked spec is checked in the PR body.
 - Matching test plan and PR draft files exist, were updated, and check the same ACs.

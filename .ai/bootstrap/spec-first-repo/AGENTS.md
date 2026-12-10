@@ -1,7 +1,7 @@
 # AGENTS.md
 
 ## Purpose
-This repository uses a spec-first, multi-agent workflow. The spec in `docs/specs/<nn>-<slug>.md`
+This repository uses a spec-first, multi-agent workflow. The spec in `docs/specs/<nnnn>-<slug>.md`
 is the source of truth.
 
 ## Workflow Order
@@ -16,8 +16,8 @@ is the source of truth.
 ## Non-Negotiable Rules
 - No implementation before spec.
 - No behavior beyond spec without first updating the spec.
-- Every new spec/test-plan/PR-draft change packet must use the same two-digit prefix, such as
-  `03-my-change.md`.
+- Every new spec/test-plan/PR-draft change packet must use the same four-digit prefix, such as
+  `0003-my-change.md`.
 - Assign the next available prefix and never renumber old packets after they land.
 - Release versions use `MAJOR.MINOR.PATCH` formatting in `CHANGELOG.md`.
 - Do not create a new release unless the user explicitly asks for one.
@@ -74,15 +74,15 @@ is the source of truth.
 
 ## PR Requirements
 - If code changes are present, include/update a spec in `docs/specs/*.md`.
-- PR body must link the spec path (`docs/specs/<nn>-<slug>.md`).
+- PR body must link the spec path (`docs/specs/<nnnn>-<slug>.md`).
 - The linked spec must be the spec updated in the PR.
 - PR body must check every acceptance criterion defined in the linked spec.
 - For code changes, the spec and PR materials must document the security review disposition.
-- If code changes are present, include/update a PR draft in `.ai/pr-description/<nn>-<slug>.md`.
-- The PR draft must link the spec path (`docs/specs/<nn>-<slug>.md`).
+- If code changes are present, include/update a PR draft in `.ai/pr-description/<nnnn>-<slug>.md`.
+- The PR draft must link the spec path (`docs/specs/<nnnn>-<slug>.md`).
 - The PR draft must check every acceptance criterion defined in the linked spec.
 - The PR draft should summarize the behavior change, validation run, and any open risks.
-- If code changes are present, include/update `docs/test-plans/<nn>-<slug>.md`.
+- If code changes are present, include/update `docs/test-plans/<nnnn>-<slug>.md`.
 - Keep PRs small and reviewable.
 - Exception: Dependabot PRs that only touch dependency files skip spec validation.
 

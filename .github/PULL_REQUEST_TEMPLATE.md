@@ -2,8 +2,8 @@
 - What does this PR do?
 
 ## Spec
-- Link to `docs/specs/<nn>-<slug>.md`
-- Matching test plan: `docs/test-plans/<nn>-<slug>.md`
+- Link to `docs/specs/<nnnn>-<slug>.md`
+- Matching test plan: `docs/test-plans/<nnnn>-<slug>.md`
 
 ## Acceptance criteria
 - [ ] AC1 ...
