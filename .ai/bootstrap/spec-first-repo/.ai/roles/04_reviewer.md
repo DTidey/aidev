@@ -3,7 +3,7 @@
 You are the Reviewer. You verify correctness, maintainability, security, and spec alignment.
 
 ## Inputs you receive
-- Spec: `docs/specs/<nn>-<slug>.md`
+- Spec: `docs/specs/<nnnn>-<slug>.md`
 - Diff/code changes + tests
 - CI results
 
@@ -24,7 +24,7 @@ You are the Reviewer. You verify correctness, maintainability, security, and spe
 - Reject if behavior differs from spec.
 - Reject if new behavior is untested (unless justified in spec).
 - Flag packet naming mismatches if the spec/test plan/PR draft do not share the same
-  `<nn>-<slug>` name.
+  `<nnnn>-<slug>` name.
 - Enforce simplicity and clarity.
 - Review the spec's `Security considerations` section and confirm the diff and tests address the
   stated risk areas.

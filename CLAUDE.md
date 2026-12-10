@@ -35,24 +35,24 @@ This repository is a **spec-first, multi-agent workflow framework**. It contains
 
 ### Numbered packet system
 
-Every change is tracked as a numbered "packet" with a shared two-digit prefix, e.g. `07`:
+Every change is tracked as a numbered "packet" with a shared four-digit prefix, for example `0017`:
 
 | Artifact | Path |
 |---|---|
-| Spec | `docs/specs/07-my-change.md` |
-| Test plan | `docs/test-plans/07-my-change.md` |
-| PR draft | `.ai/pr-description/07-my-change.md` |
+| Spec | `docs/specs/0017-my-change.md` |
+| Test plan | `docs/test-plans/0017-my-change.md` |
+| PR draft | `.ai/pr-description/0017-my-change.md` |
 
-The prefix is assigned sequentially and never renumbered. All three artifacts for a packet must share the exact `<nn>-<slug>` filename stem. Use the next available prefix (check existing files in `docs/specs/` to find the current highest).
+The prefix is assigned sequentially and never renumbered. All three artifacts for a packet must share the exact `<nnnn>-<slug>` filename stem. Use the next available prefix (check existing files in `docs/specs/` to find the current highest). Packets 00 to 16 keep their two-digit names. Never rename them.
 
 ### Five-role workflow
 
 Roles are defined in `.ai/roles/` and must be executed in order:
 
-1. **Spec Writer** (`00_spec_writer.md`) — writes `docs/specs/<nn>-<slug>.md` from `.ai/templates/spec_template.md`. No implementation code.
+1. **Spec Writer** (`00_spec_writer.md`) — writes `docs/specs/<nnnn>-<slug>.md` from `.ai/templates/spec_template.md`. No implementation code.
 2. **Orchestrator** (`01_orchestrator.md`) — breaks the spec into a task checklist and commit plan. Approves merge only when CI is green and spec matches shipped behavior.
 3. **Implementer** (`02_implementer.md`) — writes minimal code strictly against acceptance criteria. Stops and reports `Blocked on:` if the spec is ambiguous.
-4. **Tester** (`03_tester.md`) — writes `docs/test-plans/<nn>-<slug>.md` and pytest tests mapped to ACs; adds at least 3 adversarial cases beyond the spec edge cases.
+4. **Tester** (`03_tester.md`) — writes `docs/test-plans/<nnnn>-<slug>.md` and pytest tests mapped to ACs; adds at least 3 adversarial cases beyond the spec edge cases.
 5. **Reviewer** (`04_reviewer.md`) — categorises findings as Blockers / Important / Suggestions; blockers must cite `File: <path:line>`, `AC: <id>`, and a one-sentence reason.
 
 ### Acceptance criteria conventions
@@ -64,7 +64,9 @@ Roles are defined in `.ai/roles/` and must be executed in order:
 ### CI enforcement
 
 `.github/scripts/validate_pr.py` runs on every PR and enforces:
-- PR body is non-empty and links a spec file matching `docs/specs/\d{2}-[a-z0-9][a-z0-9-]*.md`.
+- PR body is non-empty and links a spec file matching `docs/specs/[0-9]{4}-[a-z0-9][a-z0-9-]*.md` (or `[0-9]{2}-` for a legacy packet).
+- A spec, test plan or PR draft that the PR adds uses a four-digit prefix. A two-digit name passes only for a legacy packet file that exists on the base branch.
+- A PR must not delete, rename or renumber a legacy two-digit packet file.
 - The linked spec was actually modified in the PR (for code-changing PRs).
 - Every AC in the linked spec is checked in the PR body.
 - Matching test plan and PR draft files exist, were updated, and check the same ACs.

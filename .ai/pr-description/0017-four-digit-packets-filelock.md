@@ -21,8 +21,8 @@
     count. A letter directly before the path, also a non-ASCII letter, blocks the match.
   - The spec link path grammar is lowercase ASCII. Uppercase paths and lookalike letters do
     not match.
-  - The checks from before this packet use the original changed-path list again. These are
-    the Dependabot eligibility check, docs-only detection, changed specs and companion updates.
+  - Only Dependabot eligibility and docs-only classification use the original text list.
+    Update checks use exact paths from the byte-safe change records.
   - The legacy-removal guard matches direct children of the packet directories only.
   - The update checks for the spec, test plan and PR draft compare exact paths. A deletion does
     not count as an update.

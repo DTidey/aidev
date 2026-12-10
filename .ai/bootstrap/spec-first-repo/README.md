@@ -56,4 +56,9 @@ See `../GETTING_STARTED.md` for step-by-step setup instructions.
 2. Edit `.github/CODEOWNERS` to name your team.
 3. Edit `.github/dependabot.yml` to match your package ecosystems.
 4. Enable branch protection on `main` requiring the status check names you chose.
-5. Create your first spec at `docs/specs/01-<slug>.md` using `.ai/templates/spec_template.md`.
+5. Create your first spec at `docs/specs/0001-<slug>.md` using `.ai/templates/spec_template.md`.
+   - Packet files are direct children of `docs/specs/`, `docs/test-plans/` and
+     `.ai/pr-description/`.
+   - Only a `README.md` directly inside a packet directory is exempt from packet naming. A
+     nested `README.md` fails.
+   - Deleted files skip the naming check.

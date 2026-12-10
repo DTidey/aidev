@@ -135,17 +135,17 @@ Edit `CHANGELOG.md` and add your project name. The workflow accumulates unreleas
 
 Every code change follows the five-role workflow defined in `AGENTS.md`:
 
-1. **Spec Writer**: create `docs/specs/01-your-change.md` from `.ai/templates/spec_template.md`
+1. **Spec Writer**: create `docs/specs/0001-your-change.md` from `.ai/templates/spec_template.md`
 2. **Orchestrator**: review the spec and break it into a task checklist
 3. **Implementer**: write code strictly against the acceptance criteria
-4. **Tester**: write tests and `docs/test-plans/01-your-change.md`
+4. **Tester**: write tests and `docs/test-plans/0001-your-change.md`
 5. **Reviewer**: review against the spec; raise blockers where needed
 6. **Orchestrator**: approve merge when CI is green and all ACs are satisfied
 
-Use packet number `01` for your first change. Each subsequent change increments the prefix
-(`02`, `03`, ...).
+Use packet number `0001` for your first change. Each subsequent change increments the prefix
+(`0002`, `0003`, ...).
 
-Before opening the PR, create `.ai/pr-description/01-your-change.md` from
+Before opening the PR, create `.ai/pr-description/0001-your-change.md` from
 `.ai/templates/pr_draft_template.md`. The PR validator checks that this file exists and checks
 the same ACs as the PR body.
 
@@ -175,7 +175,7 @@ the same ACs as the PR body.
 
 - **Do not rename or move `.github/scripts/validate_pr.py`**. The CI workflow references it by
   path, and the script's logic assumes the repo structure defined above.
-- **Do not change the packet naming convention** (`<nn>-<slug>.md`). The validator enforces
-  the two-digit prefix and derives companion artifact paths from it.
+- **Do not change the packet naming convention** (`<nnnn>-<slug>.md`). The validator enforces
+  the four-digit prefix and derives companion artifact paths from it.
 - **Do not remove the PR template**. The validate_pr.py script reads the PR body against
   the template's AC-checking convention (`- [x] AC1 ...`).

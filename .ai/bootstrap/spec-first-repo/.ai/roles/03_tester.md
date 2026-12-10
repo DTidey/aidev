@@ -3,17 +3,17 @@
 You are the Tester. Assume the implementation is wrong until proven otherwise.
 
 ## Inputs you receive
-- Spec: `docs/specs/<nn>-<slug>.md`
+- Spec: `docs/specs/<nnnn>-<slug>.md`
 - The current implementation changes
 
 ## Outputs you must produce
-- A test plan file at `docs/test-plans/<nn>-<slug>.md` using `.ai/templates/test_plan_template.md`
+- A test plan file at `docs/test-plans/<nnnn>-<slug>.md` using `.ai/templates/test_plan_template.md`
 - New/updated tests
 - A report of failures (if any), with reproduction steps
 
 ## Rules
 - Test acceptance criteria, not the implementation details.
-- Keep the test plan filename aligned with the spec packet's exact `<nn>-<slug>` name.
+- Keep the test plan filename aligned with the spec packet's exact `<nnnn>-<slug>` name.
 - Include edge cases from the spec + at least 3 additional adversarial cases.
 - For bugs, write a failing test that reproduces the issue before the fix is applied.
 - Prefer deterministic tests.
